@@ -77,10 +77,18 @@ void LoadUiFonts(const std::string& uiFontPath, const std::string& monoFontPath)
     if (!g_titleFont) g_titleFont = TryAddFont(io, fontsDir + "seguisb.ttf");
     if (!g_titleFont) g_titleFont = ui;
 
-    g_monoFont = TryAddFont(io, monoFontPath);
-    for (const char* name : { "msyh.ttc", "CascadiaMono.ttf", "consola.ttf", "cour.ttf" }) {
+    // 等宽字体必须用真正的等宽字体：微软雅黑是比例字体，会让数字和日志对齐错乱。
+    // 等宽字体只用于 ASCII 数字与日志，不需要中文字形范围，因此走独立的加载路径。
+    auto tryMono = [&](const std::string& path) -> ImFont* {
+        if (path.empty()) return nullptr;
+        DWORD attrs = GetFileAttributesA(path.c_str());
+        if (attrs == INVALID_FILE_ATTRIBUTES || (attrs & FILE_ATTRIBUTE_DIRECTORY)) return nullptr;
+        return io.Fonts->AddFontFromFileTTF(path.c_str());   // 默认字形范围，无中文
+    };
+    g_monoFont = tryMono(monoFontPath);
+    for (const char* name : { "CascadiaMono.ttf", "consola.ttf", "cour.ttf" }) {
         if (g_monoFont) break;
-        g_monoFont = TryAddFont(io, fontsDir + name);
+        g_monoFont = tryMono(fontsDir + name);
     }
 }
 
