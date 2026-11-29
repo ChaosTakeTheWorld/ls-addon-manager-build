@@ -4,6 +4,12 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 add_definitions(-DUNICODE -D_UNICODE -DWIN32_LEAN_AND_MEAN -DNOMINMAX -D_CRT_SECURE_NO_WARNINGS)
 
+# MSVC 默认按系统代码页解释源文件，源码为无 BOM 的 UTF-8；
+# /utf-8 保证宽字符串 L"中文" 按 UTF-8 正确编译（文件对话框标题等）。
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
 set(NGX_DIR ${CMAKE_SOURCE_DIR}/external/ngx)
 set(NGX_LIB ${NGX_DIR}/lib/nvsdk_ngx_s.lib)
 if(NOT EXISTS ${NGX_LIB} OR NOT EXISTS ${NGX_DIR}/include/nvsdk_ngx.h)
