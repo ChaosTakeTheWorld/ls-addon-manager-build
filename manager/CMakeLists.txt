@@ -27,6 +27,12 @@ target_include_directories(eam_updatetest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 # Define UNICODE for Windows GUI API
 add_definitions(-DUNICODE -D_UNICODE)
 
+# MSVC 默认按系统代码页解释源文件；源码为无 BOM 的 UTF-8，
+# 宽字符串 L"中文" 会被按 GBK 误读导致托盘菜单等处乱码。
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
 # Fetch ImGui
 include(FetchContent)
 FetchContent_Declare(
