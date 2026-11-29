@@ -2,6 +2,12 @@ cmake_minimum_required(VERSION 3.20)
 project(NeuralRendering LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# MSVC 默认按系统代码页解释源文件，源码为无 BOM 的 UTF-8；
+# /utf-8 保证宽字符串 L"中文" 按 UTF-8 正确编译（文件对话框标题等）。
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 add_compile_definitions(UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
 
